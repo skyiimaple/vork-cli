@@ -1,0 +1,41 @@
+{
+  "name": "telosia-cli",
+  "version": "1.0.0",
+  "type": "module",
+  "packageManager": "pnpm@10.33.3",
+  "engines": {
+    "node": ">=22"
+  },
+  "main": "dist/src/index.js",
+  "bin": {
+    "vcli": "dist/src/index.js"
+  },
+  "scripts": {
+    "build": "tsc",
+    "typecheck": "tsc --noEmit",
+    "start": "pnpm build && node dist/src/index.js",
+    "test": "pnpm build && node --test dist/test/**/*.test.js",
+    "migrate:legacy": "pnpm build && node dist/src/scripts/migrate-scli.js"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "description": "一个使用 TypeScript 和 Commander 创建的个人 CLI 工具",
+  "dependencies": {
+    "@ai-sdk/deepseek": "^3.0.40",
+    "@types/inquirer": "^8.2.12",
+    "ai": "^7.0.94",
+    "chalk": "^4.1.2",
+    "commander": "^14.0.3",
+    "inquirer": "^8.2.7",
+    "marked": "^15.0.12",
+    "marked-terminal": "^7.3.0",
+    "@telosia/core": "1.0.0"
+  },
+  "devDependencies": {
+    "@types/commander": "^2.12.0",
+    "@types/node": "^25.3.0",
+    "ts-node": "^10.9.2",
+    "typescript": "^5.9.3"
+  }
+}
