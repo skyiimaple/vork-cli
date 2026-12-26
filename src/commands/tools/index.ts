@@ -11,7 +11,7 @@ import {
   ok,
   type Result,
   type HashAlgorithm,
-} from '@telosia/core'
+} from '@vorkkit/core'
 
 function output(result: Result<unknown>, json: boolean): void {
   if (json) console.log(JSON.stringify(result))

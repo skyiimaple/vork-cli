@@ -1,8 +1,8 @@
-# telosia-cli
+# vork-cli (`@vorkkit/cli`)
 
 一个使用 TypeScript 和 Commander 创建的个人 CLI 工具。唯一可执行命令为 `vcli`。
 
-![telosia-cli 架构图](./docs/architecture.svg)
+![vork-cli 架构图](./docs/architecture.svg)
 
 需要 Node.js 22 或更高版本。
 
@@ -17,7 +17,7 @@ pnpm link --global
 全局安装（发布后）：
 
 ```bash
-pnpm install -g telosia-cli
+pnpm install -g @vorkkit/cli
 ```
 
 ## 快速开始
@@ -153,7 +153,7 @@ vcli hello World
 
 ## 共享工具
 
-先安装 `@telosia/core`，再在本仓库执行 `pnpm build`。
+先安装 `@vorkkit/core`，再在本仓库执行 `pnpm build`。
 
 ```sh
 pnpm exec node dist/src/index.js tools json '{"name":"vork"}' --json

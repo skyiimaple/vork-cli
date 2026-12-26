@@ -1,6 +1,17 @@
 {
-  "name": "telosia-cli",
+  "name": "@vorkkit/cli",
   "version": "1.0.0",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/skyiimaple/vork-cli.git"
+  },
+  "files": [
+    "dist",
+    "README.md"
+  ],
+  "publishConfig": {
+    "access": "public"
+  },
   "type": "module",
   "packageManager": "pnpm@10.33.3",
   "engines": {
@@ -30,7 +41,7 @@
     "inquirer": "^8.2.7",
     "marked": "^15.0.12",
     "marked-terminal": "^7.3.0",
-    "@telosia/core": "1.0.0"
+    "@vorkkit/core": "1.0.0"
   },
   "devDependencies": {
     "@types/commander": "^2.12.0",

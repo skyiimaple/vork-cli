@@ -2,7 +2,7 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import { spawnSync } from 'node:child_process'
 import { fileURLToPath } from 'node:url'
-import { formatJson, encodeBase64Utf8, hashText, parseTimestamp } from '@telosia/core'
+import { formatJson, encodeBase64Utf8, hashText, parseTimestamp } from '@vorkkit/core'
 
 const cli = fileURLToPath(new URL('../src/index.js', import.meta.url))
 function run(args: string[]) {

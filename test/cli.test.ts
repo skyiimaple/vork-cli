@@ -48,7 +48,7 @@ function runCli(args: string[]) {
 
 test('包只公开 vcli 可执行命令', () => {
   assert.deepEqual(packageJson.bin, { vcli: 'dist/src/index.js' })
-  assert.equal(packageJson.name, 'telosia-cli')
+  assert.equal(packageJson.name, '@vorkkit/cli')
 })
 
 test('程序树使用 vcli 且保留现有命令', async () => {
