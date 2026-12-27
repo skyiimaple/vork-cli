@@ -1,34 +1,33 @@
-# vork-cli (`@vorkkit/cli`)
+<div align="center">
 
-[简体中文](./README.md) | English
+# vork-cli
 
-A personal developer CLI built with TypeScript and Commander. Exposes a single executable `vcli` combining DeepSeek AI Q&A/chat, layered config management, environment diagnostics, shell completions, and pure developer utilities powered by `@vorkkit/core`.
+Personal developer CLI · `@vorkkit/cli` (`vcli`)
 
-- **Package / Binary**: `@vorkkit/cli` / `vcli`
-- **Repository**: <https://github.com/skyiimaple/vork-cli>
-- **Requirements**: Node.js `>= 22` / pnpm `10.33.3`
+[Quick Start](#quick-start) · [Commands](#commands--development) · [Repository](https://github.com/skyiimaple/vork-cli) · [简体中文](./README.md) | **English**
 
-## Architecture
+<br />
 
-![vork-cli architecture](./docs/architecture.svg)
+<img alt="vork-cli architecture" src="./docs/architecture.svg" width="100%" />
 
-## Installation
+<sub>Built with TypeScript & Commander · DeepSeek AI Q&A/chat, layered config, doctor, and @vorkkit/core tools</sub>
 
-Global install:
+</div>
+
+<br />
+
+## Highlights
+
+- **DeepSeek AI Q&A & Chat**: Single-turn Q&A (`vcli ai ask`) and interactive multi-turn chat (`vcli ai chat`) with terminal Markdown rendering or `--raw` streaming.
+- **Layered Config & Diagnostics**: `vcli config` separates local project and global settings; `vcli doctor --fix` checks and safely repairs config permissions, temp files, and completions.
+- **Built-in Pure Utilities**: `vcli tools` wraps `@vorkkit/core` for JSON, Base64, Hash, Timestamp, and UUID operations with structured `--json` output.
+- **Shell Completions & Scaffolding**: Idempotent completion install/uninstall for `zsh`, `bash`, and `fish`, plus `vcli create` and `vcli git status`.
+
+## Quick Start
 
 ```bash
 pnpm install -g @vorkkit/cli
 ```
-
-Build and link from source:
-
-```bash
-pnpm install
-pnpm build
-pnpm link --global
-```
-
-## Quick Start
 
 ```bash
 vcli --help
@@ -40,7 +39,14 @@ vcli doctor --fix
 vcli completion install
 ```
 
-## Command Reference
+> Requirements: Node.js `>= 22` / pnpm `10.33.3`. To link from source: `pnpm install && pnpm build && pnpm link --global`.
+
+## Commands & Development
+
+<details>
+<summary>View full command reference</summary>
+
+<br />
 
 | Command | Common Options / Subcommands | Description |
 | --- | --- | --- |
@@ -54,7 +60,12 @@ vcli completion install
 | `vcli create <name>` | — | Scaffold a new project |
 | `vcli git status` | — | Show Git status |
 
-## Development Scripts
+</details>
+
+<details>
+<summary>Development scripts</summary>
+
+<br />
 
 | Command | Description |
 | --- | --- |
@@ -63,3 +74,9 @@ vcli completion install
 | `pnpm start` | Build and execute `dist/src/index.js` |
 | `pnpm test` | Build and run Node test runner (`node --test`) |
 | `pnpm migrate:legacy` | Run legacy `scli` config migration script |
+
+</details>
+
+## Related Projects
+
+- `vork-core`
