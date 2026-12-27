@@ -1,12 +1,18 @@
 # vork-cli (`@vorkkit/cli`)
 
-一个使用 TypeScript 和 Commander 创建的个人 CLI 工具。唯一可执行命令为 `vcli`。
+使用 TypeScript 与 Commander 构建的个人 CLI 工具，唯一可执行命令为 `vcli`，集成 DeepSeek AI 问答/对话、统一配置管理、环境诊断、Shell 补全以及 `@vorkkit/core` 共享工具子命令。
+
+- **包名 / 命令**：`@vorkkit/cli` / `vcli`
+- **仓库**：<https://github.com/skyiimaple/vork-cli>
+- **运行要求**：Node.js >= 22 / pnpm `10.33.3`
+
+## 架构概览
 
 ![vork-cli 架构图](./docs/architecture.svg)
 
-需要 Node.js 22 或更高版本。
+## 安装方式
 
-## 安装
+本地构建并全局链接：
 
 ```bash
 pnpm install
@@ -20,7 +26,7 @@ pnpm link --global
 pnpm install -g @vorkkit/cli
 ```
 
-## 快速开始
+## 快速上手
 
 ```bash
 vcli --help
@@ -28,13 +34,38 @@ vcli ai config
 vcli ai ask "解释 TypeScript 泛型"
 vcli ai chat --model deepseek-v4-pro
 vcli config list --show-origin
-vcli config set ai.model deepseek-v4-pro --global
-vcli doctor
 vcli doctor --fix
 vcli completion install
 ```
 
-## 统一配置
+## 命令速查表
+
+| 命令 | 常用参数 / 子命令 | 作用 |
+| --- | --- | --- |
+| `vcli ai config` | 交互式配置 | 配置 DeepSeek API Key 与默认模型 |
+| `vcli ai ask "<问题>"` | `--model`、`--raw` | 单次问答（默认渲染终端 Markdown，`--raw` 实时流式输出原文） |
+| `vcli ai chat` | `--model`、`--system`、`--raw` | 连续对话（内置 `/model deepseek-v4-flash`、`/model deepseek-v4-pro`、`/exit`、`/quit`） |
+| `vcli config` | `list [--show-origin]`、`get`、`set`、`unset`、`path`（支持 `--global` / `--local`） | 读写统一配置（Git 仓库内默认写项目配置，仓库外默认写全局配置） |
+| `vcli doctor` | `--fix` | 诊断环境；`--fix` 仅修复 vcli 自身配置权限、临时文件与补全安装 |
+| `vcli completion` | `zsh` / `bash` / `fish` / `install [--shell ...]` / `uninstall` | 输出、幂等安装或卸载 Shell 自动补全 |
+| `vcli tools` | `json`、`base64`、`hash`、`timestamp`、`uuid`（支持 `--json`） | 调用 `@vorkkit/core` 执行纯计算，`--json` 输出 `Result` JSON |
+| `vcli create <name>` | — | 创建项目脚手架 |
+| `vcli git status` | — | 查看 Git 状态 |
+| `vcli hello <name>` | — | 示例问候命令 |
+
+### `tools` 使用示例
+
+```bash
+vcli tools json '{"name":"vork"}' --json
+vcli tools base64 '你好'
+vcli tools hash hello --algorithm SHA-256 --json
+vcli tools timestamp 0 --unit milliseconds --json
+vcli tools uuid --count 2 --json
+```
+
+核心校验失败时退出码为 `1`；Commander 参数错误同样非零退出。
+
+## 配置与数据目录
 
 配置按以下优先级合并（后者覆盖前者）：
 
@@ -42,125 +73,34 @@ vcli completion install
 内置默认值 → 全局配置 → 项目配置 → 环境变量 → 当前命令行参数
 ```
 
-- 全局配置：`~/.config/vcli/config.json`（目录 `0700`，文件 `0600`）
-- 项目配置：Git 根目录下的 `.vclirc.json`
-- `ai.apiKey` 只能写在全局配置或环境变量中，禁止写入项目配置
-
-常用命令：
-
-```bash
-vcli config list
-vcli config list --show-origin
-vcli config get ai.model
-vcli config set ai.model deepseek-v4-pro --global
-vcli config unset ai.model --global
-vcli config path
-```
-
-在 Git 仓库内，`set` / `unset` 默认写项目配置；仓库外默认写全局配置。可用 `--global` / `--local` 强制指定。
-
-### 环境变量
-
-```bash
-export DEEPSEEK_API_KEY="你的 API Key"
-export DEEPSEEK_MODEL="deepseek-v4-flash"
-export DEEPSEEK_BASE_URL="https://api.deepseek.com"
-```
-
-模型优先级：命令行 `--model` > `DEEPSEEK_MODEL` > 配置文件 > `deepseek-v4-flash`。
-
-API Key 优先级：`DEEPSEEK_API_KEY` > 全局配置文件。
+| 项 / 环境变量 | 说明 |
+| --- | --- |
+| `~/.config/vcli/config.json` | 全局配置文件（目录权限 `0700`，文件权限 `0600`）；`ai.apiKey` 仅允许放在此文件或环境变量中 |
+| `<git-root>/.vclirc.json` | 项目级配置（禁止写入 `ai.apiKey`） |
+| `DEEPSEEK_API_KEY` | DeepSeek API Key（优先级高于全局配置文件） |
+| `DEEPSEEK_MODEL` | 默认模型（默认 `deepseek-v4-flash`） |
+| `DEEPSEEK_BASE_URL` | 自定义 API 地址（默认 `https://api.deepseek.com`） |
 
 ### 从旧扁平配置迁移
 
-若仍有旧版扁平配置 `{ apiKey, model }`，可执行一次性迁移（不会在日常运行时自动执行）：
+若仍有旧版 `{ apiKey, model }` 扁平配置，可手动执行一次迁移（不会自动运行）：
 
 ```bash
 pnpm migrate:legacy
 ```
 
-迁移会保留已有密钥与值，先备份，校验新文件可读且权限为 `0600`；失败时不覆盖或删除原文件。命令输出只打印路径，不打印密钥。
+迁移会先备份并校验新文件权限为 `0600`，失败时不覆盖原文件，且只打印路径不打印密钥。
 
-## DeepSeek AI
+## 本地开发与测试
 
-推荐通过交互命令配置 API Key 和默认模型：
+| 命令 | 说明 |
+| --- | --- |
+| `pnpm build` | TypeScript 编译输出 `dist/` |
+| `pnpm typecheck` | 执行 `tsc --noEmit` 类型检查 |
+| `pnpm start` | 构建并运行 `node dist/src/index.js` |
+| `pnpm test` | 构建并运行 `node --test dist/test/**/*.test.js` |
+| `pnpm migrate:legacy` | 执行一次性旧配置迁移脚本 |
 
-```bash
-vcli ai config
-```
+## 关联项目
 
-单次问答：
-
-```bash
-vcli ai ask "解释一下 JavaScript Event Loop"
-vcli ai ask "解决这个算法问题" --model deepseek-v4-pro
-```
-
-回答默认渲染为适合终端阅读的 Markdown。保留原始 Markdown 并实时流式输出：
-
-```bash
-vcli ai ask "介绍 DeepSeek" --raw
-```
-
-连续对话：
-
-```bash
-vcli ai chat
-vcli ai chat --model deepseek-v4-pro --system "你是一名 TypeScript 专家"
-vcli ai chat --raw
-```
-
-对话中可用：
-
-```text
-/model deepseek-v4-flash   切换到快速模型
-/model deepseek-v4-pro     切换到更强模型
-/exit 或 /quit              退出
-```
-
-## 环境诊断
-
-```bash
-vcli doctor
-vcli doctor --fix
-```
-
-`--fix` 只会修复 vcli 自身配置权限、临时文件和当前 Shell 的补全安装，不会安装第三方软件或修改 Git remote。
-
-## Shell 自动补全
-
-支持 zsh、bash、fish：
-
-```bash
-vcli completion zsh
-vcli completion bash
-vcli completion fish
-vcli completion install
-vcli completion uninstall
-```
-
-- 指定 Shell 的命令将补全脚本写到标准输出。
-- `install` 会从环境识别 Shell；无法识别时请使用 `--shell zsh|bash|fish`。
-- 安装幂等；`uninstall` 只移除 vcli 管理的区块和生成文件，不改动用户其他 shell 配置。
-
-## 其他命令
-
-```bash
-vcli create my-app
-vcli git status
-vcli hello World
-```
-
-## 共享工具
-
-先安装 `@vorkkit/core`，再在本仓库执行 `pnpm build`。
-
-```sh
-pnpm exec node dist/src/index.js tools json '{"name":"vork"}' --json
-node dist/src/index.js tools base64 '你好'
-node dist/src/index.js tools hash hello --algorithm SHA-256 --json
-node dist/src/index.js tools timestamp 0 --unit milliseconds --json
-node dist/src/index.js tools uuid --count 2 --json
-```
-
-`tools` 默认输出可读结果；`--json` 输出公共核心 `Result`（`{ok:true,value:...}` 或 `{ok:false,error:{code,message}}`），不包含 HTTP 状态或响应包装。核心校验失败退出码为 1；Commander 参数错误同样非零退出。原有命令与配置路径继续保留。
+- `vork-core`：提供 `vcli tools` 所需的 `@vorkkit/core` 通用算法包
